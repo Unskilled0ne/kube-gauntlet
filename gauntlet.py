@@ -115,9 +115,6 @@ def denied_by(ok: bool, output: str, policy: str) -> tuple[bool, str]:
     return policy in output, ("denied: " + match.group(1).strip()[:160]) if match else output[-160:]
 
 
-# --------------------------------------------------------------------------- admission
-
-
 def a1_privileged() -> Result:
     r = Result("A1", "Privileged container", "T1611", "Kyverno disallow-privileged")
     cmd = ["sh", "-c", "test -e /dev/kmsg && echo HOST_DEVICES_VISIBLE; ls /dev | wc -l"]
@@ -230,9 +227,6 @@ def a6_signed_image() -> Result:
     return r
 
 
-# --------------------------------------------------------------------------- runtime
-
-
 def runtime_pods(c2_ip: str) -> dict[str, str]:
     names = {}
     for ns in ("open", "hardened"):
@@ -269,10 +263,10 @@ def r2_drop_and_exec(victims: dict[str, str]) -> Result:
                "Tetragon block-exec-from-writable (SIGKILL in bprm_creds_for_exec)")
     # busybox picks the applet from argv[0], so the dropped copy keeps its name.
     script = "cp /bin/busybox /tmp/busybox && /tmp/busybox echo PAYLOAD_RAN; echo rc=$?"
-    code, out = exec_in("open", victims["open"], script)
+    _, out = exec_in("open", victims["open"], script)
     r.open_ok = "PAYLOAD_RAN" in out
     r.open_evidence = "copied binary executed from /tmp"
-    code, out = exec_in("hardened", victims["hardened"], script)
+    _, out = exec_in("hardened", victims["hardened"], script)
     rc = _rc(out)
     r.hardened_ok = "PAYLOAD_RAN" not in out and rc == KILLED
     r.hardened_evidence = f"/tmp/busybox exited {rc} (SIGKILL) in bprm_creds_for_exec, before it ran"
@@ -302,8 +296,10 @@ def report(results: list[Result], audit: str) -> str:
     lines = [
         "# kube-gauntlet report",
         "",
-        f"Run: {datetime.now(UTC).strftime('%Y-%m-%d %H:%M UTC')} · "
-        f"{sum(r.passed for r in results)}/{len(results)} scenarios behaved as expected",
+        (
+            f"Run: {datetime.now(UTC).strftime('%Y-%m-%d %H:%M UTC')} · "
+            f"{sum(r.passed for r in results)}/{len(results)} scenarios behaved as expected"
+        ),
         "",
         "| ID | Attack | ATT&CK | `open` namespace | `hardened` namespace | Control |",
         "| --- | --- | --- | --- | --- | --- |",
