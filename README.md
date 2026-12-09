@@ -1,3 +1,5 @@
+> **Moved.** This project now lives in [`offensive/kube-gauntlet`](https://github.com/Unskilled0ne/offensive/tree/main/kube-gauntlet) with its full history. This repository is archived.
+
 # kube-gauntlet
 
 **Kubernetes security controls, tested like code.** Every attack runs twice against a real cluster. In the `open` namespace it must **succeed, with proof**; in the `hardened` namespace a specific control must **stop it**. If an attack stops working in `open`, the test is broken. If it gets through `hardened`, or is stopped by the wrong control, the run fails.
